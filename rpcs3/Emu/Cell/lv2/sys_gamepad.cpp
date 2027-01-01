@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "sys_gamepad.h"
 #include "Emu/Cell/ErrorCodes.h"
+#include "Emu/system_config.h"
 
 LOG_CHANNEL(sys_gamepad);
 
@@ -18,18 +19,43 @@ u32 sys_gamepad_ycon_finalize(vm::ptr<u8> in, vm::ptr<u8> out)
 
 u32 sys_gamepad_ycon_has_input_ownership(vm::ptr<u8> in, vm::ptr<u8> out)
 {
-	sys_gamepad.todo("sys_gamepad_ycon_has_input_ownership(in=%d, out=%d) -> CELL_OK", in, out);
+	if (out) *out = 1; else return CELL_EFAULT;
+	sys_gamepad.todo("sys_gamepad_ycon_has_input_ownership(in=*0x%x, out=*0x%x) -> CELL_OK", in, out);
 	return CELL_OK;
 }
 
 u32 sys_gamepad_ycon_enumerate_device(vm::ptr<u8> in, vm::ptr<u8> out)
 {
-	sys_gamepad.todo("sys_gamepad_ycon_enumerate_device(in=%d, out=%d) -> CELL_OK", in, out);
+	if (!out)
+	{
+		return CELL_EFAULT;
+	}
+	
+	std::memset(out.get_ptr(), 0, 0x20);
+	if (g_cfg.io.move != move_handler::null)
+	{
+	    out[7] = 0x1;
+	}
+	
+	sys_gamepad.todo("sys_gamepad_ycon_enumerate_device(in=*0x%x, out=*0x%x) -> CELL_OK", in, out);
 	return CELL_OK;
 }
 
 u32 sys_gamepad_ycon_get_device_info(vm::ptr<u8> in, vm::ptr<u8> out)
 {
+	if (!in)
+	{
+		return CELL_EFAULT;
+	}
+	
+	if (!out)
+	{
+		return CELL_EFAULT;
+	}
+	
+	sys_gamepad.notice("[sys_gamepad_ycon_get_device_info] Data 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x",
+									in[0], in[1], in[2], in[3], in[4], in[5], in[6], in[7]);
+	std::memset(out.get_ptr(), 0, 0x1C);
 	sys_gamepad.todo("sys_gamepad_ycon_get_device_info(in=%d, out=%d) -> CELL_OK", in, out);
 	return CELL_OK;
 }
