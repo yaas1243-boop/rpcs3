@@ -34,7 +34,9 @@ u32 sys_gamepad_ycon_enumerate_device(vm::ptr<u8> in, vm::ptr<u8> out)
 	std::memset(out.get_ptr(), 0, 0x20);
 	if (g_cfg.io.move != move_handler::null)
 	{
-	    out[7] = 0x1;
+	    out[3] = 0x1;
+	    for (u8 i = 4; i < 32; i++)
+		{out[i] = i;}
 	}
 	
 	sys_gamepad.todo("sys_gamepad_ycon_enumerate_device(in=*0x%x, out=*0x%x) -> CELL_OK", in, out);
