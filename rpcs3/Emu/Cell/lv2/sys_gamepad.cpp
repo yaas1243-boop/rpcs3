@@ -35,8 +35,7 @@ u32 sys_gamepad_ycon_enumerate_device(vm::ptr<u8> in, vm::ptr<u8> out)
 	if (g_cfg.io.move != move_handler::null)
 	{
 	    out[3] = 0x1;
-	    for (u8 i = 4; i < 32; i++)
-		{out[i] = i;}
+		out[7] = 0x1;
 	}
 	
 	sys_gamepad.todo("sys_gamepad_ycon_enumerate_device(in=*0x%x, out=*0x%x) -> CELL_OK", in, out);
@@ -57,7 +56,9 @@ u32 sys_gamepad_ycon_get_device_info(vm::ptr<u8> in, vm::ptr<u8> out)
 	
 	sys_gamepad.notice("[sys_gamepad_ycon_get_device_info] Data 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x 0x%x",
 									in[0], in[1], in[2], in[3], in[4], in[5], in[6], in[7]);
-	std::memset(out.get_ptr(), 0, 0x1C);
+	std::memset(out.get_ptr(), 0, 0xC);
+	out[8] = 0x1;
+	out[9] = 0x50;
 	sys_gamepad.todo("sys_gamepad_ycon_get_device_info(in=%d, out=%d) -> CELL_OK", in, out);
 	return CELL_OK;
 }
